@@ -1,5 +1,5 @@
 ---
-name: typography-foundation
+name: typography
 
 description: Establishes a simple, consistent and scalable typography foundation for new web projects, pages, or components. Use it when creating typography from scratch, defining initial type scales, font families, weights, line heights, responsive typography, or typography tokens. Do not use it to audit or refactor an existing typography system unless the task explicitly requires rebuilding it.
 ---
