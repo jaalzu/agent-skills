@@ -1,285 +1,463 @@
 ---
-name: typography
-description: Audita y mejora la tipografía en interfaces web al implementar, revisar o corregir estilos de texto, jerarquía tipográfica, tamaños, line-height, wrapping, tipografía responsive, carga de fuentes, legibilidad o accesibilidad tipográfica. Úsala cuando una tarea implique decisiones o problemas específicos de tipografía. No la actives para trabajos generales de layout, color o diseño visual cuando la tipografía no sea parte directa del problema.
+name: typography-foundation
+
+description: Establishes a simple, consistent and scalable typography foundation for new web projects, pages, or components. Use it when creating typography from scratch, defining initial type scales, font families, weights, line heights, responsive typography, or typography tokens. Do not use it to audit or refactor an existing typography system unless the task explicitly requires rebuilding it.
 ---
 
----
+# Typography Foundation
 
-# Typography
+Use this skill to **establish a simple, readable and scalable typography foundation before building the interface on top of it**.
 
-Usa esta skill para **identificar y solucionar problemas tipográficos con el cambio mínimo necesario**.
+The goal is not to create a complex design system. Establish only the typography structure the product actually needs.
 
-No rediseñes un sistema tipográfico existente salvo que la tarea lo requiera explícitamente.
+Prefer:
 
-Si no existe un problema tipográfico claro, conserva la implementación actual.
+- few font families
+- few weights
+- few size tokens
+- semantic roles
+- relative units
+- readable defaults
+- predictable responsive behavior
+- existing project conventions when they already exist
 
-## 1. Jerarquía
+**Do not add typography options simply because they are available.**
 
-Usa estas propiedades para establecer jerarquía:
+## 1. Font Families
 
-- `font-size`
-- `font-weight`
-- `line-height`
-- `letter-spacing`
-- espaciado entre elementos de texto
+Choose a primary typeface appropriate for the product and its content.
 
-Mantén el sistema simple y evita fuentes, tamaños y pesos innecesarios.
+Use a single primary family by default.
 
-Como regla general, rara vez se necesitan más de tres familias tipográficas en una interfaz. Combina fuentes buscando un contraste intencional, no diferencias mínimas.
+Add a second family only when there is a clear purpose, such as:
 
-Para textos menores de `18px`, prefiere pesos de `400` o superiores. Considera los pesos inferiores a `300` como orientados a display y, en general, úsalos a partir de `28px`.
+- a monospace family for code
+- a deliberate brand/editorial contrast
+- a specialized data or technical context
 
-Una escala tipográfica puede ayudar a mantener relaciones consistentes entre tamaños. Úsala cuando el proyecto se beneficie de ella, pero no reconstruyas una escala existente sin una razón clara.
+Avoid using multiple similar typefaces without a clear reason.
 
-El color también puede contribuir a la jerarquía, pero esta skill no debe rediseñar el sistema de color del proyecto. Cuando el texto secundario esté intencionalmente atenuado, mantén al menos un **ratio de contraste de 4.5:1** contra el fondo para texto de tamaño normal.
+When selecting a typeface, balance:
 
-## 2. Tamaño y unidades
+- readability
+- visual tone
+- available weights and styles
+- rendering quality
+- language and glyph coverage
+- web performance
 
-Define `font-size` según el rol del texto, la fuente, la jerarquía y la legibilidad.
+Prefer deliberate contrast when pairing typefaces rather than near-identical alternatives.
 
-Prefiere `rem` para tipografía escalable porque respeta la preferencia de tamaño de fuente definida por el usuario en el navegador.
+## 2. Web Fonts
 
-Usa `px` cuando el componente o el comportamiento del navegador requiera específicamente un tamaño fijo.
+Prefer `.woff2` for web fonts.
 
-No reemplaces valores existentes de `px` por `rem` automáticamente. Hazlo cuando accesibilidad, escalabilidad o consistencia aporten un beneficio claro.
+Load only the weights and styles the interface actually uses.
 
-En inputs de texto móviles, `16px` puede ayudar a evitar el zoom automático no deseado en algunos navegadores. Aplícalo específicamente donde sea necesario, no globalmente.
+Do not load every available font weight "just in case".
 
-## 3. Tamaño fluido
+Avoid relying on synthesized weights or styles when the intended face is available.
 
-Usa `clamp()` cuando un tamaño de texto deba escalar fluidamente entre un mínimo y un máximo.
+Use an appropriate `font-display` strategy, normally `swap`, unless the project has a specific reason to use another strategy.
+
+Font loading should not unnecessarily block the rendering of text.
+
+## 3. Relative Units
+
+Use `rem` as the default unit for font sizes.
 
 ```css
-font-size: clamp(2rem, 1.2rem + 2vw, 4rem);
+font-size: 1rem;
 ```
 
-Define siempre un mínimo y un máximo explícitos.
+This keeps typography scalable with the user's browser preferences.
 
-No introduzcas `clamp()` cuando un valor fijo ya funciona correctamente.
+Use `px` only when a fixed value is specifically required by the component or browser behavior.
 
-## 4. Line height
+## 4. Keep the Type Scale Small
 
-Ajusta `line-height` cuando el texto esté demasiado comprimido o demasiado separado.
+Establish a **small set of reusable text sizes** before creating components.
 
-Prefiere valores unitless para texto escalable:
+As a starting point, most interfaces can work with roles such as:
+
+```text
+body
+body-sm
+heading-md
+heading-lg
+heading-xl
+```
+
+Add another size only when an actual design requirement needs it.
+
+Do not create separate tokens for every individual component.
+
+Avoid systems with large collections of nearly identical values such as:
+
+```text
+text-12
+text-13
+text-14
+text-15
+text-16
+text-17
+text-18
+```
+
+Prefer meaningful differences between sizes.
+
+**Use the fewest tokens that cover the real needs of the product.**
+
+## 5. Semantic Typography Roles
+
+Name typography tokens according to their role rather than their exact visual size when the system is shared across the project.
+
+Prefer:
+
+```text
+text-body
+text-body-sm
+text-heading-lg
+text-heading-xl
+```
+
+over:
+
+```text
+text-16
+text-18
+text-24
+text-32
+```
+
+Role-based names make the system easier to evolve.
+
+A token should describe **how the style is used**, not merely how large it currently is.
+
+## 6. Separate Semantics from Visual Style
+
+Typography styles must not determine HTML semantics.
+
+Use semantic HTML first and apply typography visually.
+
+For example:
+
+```html
+<h2 class="text-heading-lg">Section title</h2>
+```
+
+The `h2` establishes the document meaning.
+
+The typography class establishes its visual treatment.
+
+Do not use a visual typography class as a reason to choose an incorrect HTML element.
+
+Semantic structure and heading hierarchy belong to the accessibility system.
+
+## 7. Heading Scale
+
+Create a visually descending hierarchy for headings.
+
+Larger headings should generally use larger type sizes, while subordinate headings should not visually overpower their parents.
+
+Adjacent heading levels may share a size when necessary, provided that weight, spacing, or context maintains a clear distinction.
+
+Do not create a separate visual size for every heading level unless the design actually needs it.
+
+The semantic heading level is independent from its visual size.
+
+## 8. Font Weights
+
+Keep the number of weights small.
+
+A typical starting point is:
+
+```text
+400 → regular
+500/600 → emphasis or UI
+700 → strong emphasis / headings
+```
+
+Do not introduce multiple weights that are visually indistinguishable.
+
+For text below `18px`, prefer weights of `400` or heavier.
+
+Avoid very thin weights for small interface text.
+
+Load only the weights actually used by the system.
+
+## 9. Line Height
+
+Define line height together with the typography role.
+
+Use unitless values so line height scales with the font size.
+
+A reasonable starting point is:
 
 ```css
-line-height: 1.5;
+body {
+  line-height: 1.5;
+}
 ```
 
-Los headings grandes pueden necesitar valores más ajustados.
+Use tighter line heights for large headings when appropriate.
 
-Para controles compactos como **icon buttons**, badges o labels con un área controlada, `line-height: 1` puede facilitar el alineamiento vertical.
+Use more generous line heights for body text and content that wraps across multiple lines.
 
-No uses necesariamente el mismo `line-height` para todos los roles de texto.
+Do not force one line-height value across every typography role.
 
-## 5. Letter spacing
+## 10. Spacing
 
-Usa `letter-spacing` según el tamaño y el rol del texto:
+Establish consistent spacing between text elements according to their relationship.
 
-- Headings grandes: un tracking ligeramente negativo puede mejorar su apariencia.
-- Labels pequeños en mayúsculas: un tracking ligeramente positivo puede mejorar la legibilidad.
-- Body text: normalmente necesita poco o ningún ajuste.
+For example:
 
-No uses tracking negativo simplemente para conseguir que un texto entre en una línea.
+```text
+heading
+  ↓ small gap
+description
+  ↓ larger gap
+content
+```
 
-## 6. Text wrapping
+Keep spacing rules simple and predictable.
 
-### Headings
+Do not create typography-specific spacing tokens for every possible combination unless the project genuinely needs them.
 
-Prefiere:
+Prefer the project's existing spacing system when one exists.
+
+## 11. Text Measure
+
+Long-form text should have a readable line length.
+
+A reasonable starting point is approximately:
+
+```css
+max-width: 65ch;
+```
+
+or another value within roughly `60–75ch`.
+
+Apply this to content where long lines would make reading harder.
+
+Do not constrain short UI text, navigation, buttons, labels, or compact interface elements unnecessarily.
+
+## 12. Wrapping
+
+Establish sensible wrapping behavior from the beginning.
+
+For headings:
 
 ```css
 text-wrap: balance;
 ```
 
-para headings cuando la distribución de las líneas sea desigual.
-
-Evita añadir `<br>` manualmente cuando el único objetivo sea controlar el wrapping natural.
-
-### Body text
-
-Considera:
+For descriptions and supporting text:
 
 ```css
 text-wrap: pretty;
 ```
 
-para párrafos y textos largos cuando mejore la distribución de las líneas.
+Use these when they improve the rendered result.
 
-No apliques estas propiedades indiscriminadamente.
-
-## 7. Medida del texto
-
-En textos largos, considera:
-
-```css
-max-width: 70ch;
-```
-
-cuando las líneas sean demasiado largas y dificulten la lectura.
-
-No limites innecesariamente textos cortos de UI, botones, labels o navegación.
-
-## 8. Overflow
-
-Cuando un texto desborde:
-
-1. Comprueba el wrapping.
-2. Comprueba el ancho del contenedor.
-3. No reduzcas `font-size` como primera solución.
-4. Para strings largos sin espacios, prefiere:
+For potentially unbroken strings such as URLs, IDs, or long technical values:
 
 ```css
 overflow-wrap: break-word;
 ```
 
-5. Usa `overflow-wrap: anywhere` solo cuando `break-word` no sea suficiente.
+Do not use wrapping rules indiscriminately across every element.
 
-Conserva el wrapping normal para texto convencional.
+Avoid manual `<br>` elements solely to force responsive line breaks.
 
-## 9. Texto numérico
+## 13. Responsive Typography
 
-Usa:
+Typography should adapt to the viewport without requiring unnecessary breakpoints.
+
+Use `clamp()` when a size needs to scale fluidly:
+
+```css
+font-size: clamp(2rem, 1.2rem + 2vw, 4rem);
+```
+
+Always define an explicit minimum and maximum.
+
+Use fluid sizing primarily for typography where gradual scaling improves the design.
+
+Do not introduce `clamp()` for every text role. Fixed values are appropriate when the size already works across viewports.
+
+Do not create new breakpoints solely to compensate for poor typography decisions.
+
+## 14. Body Text Defaults
+
+Start long-form body text around `1rem` (`16px`).
+
+Adjust it when the typeface, product density, content type, or reading context provides a clear reason.
+
+UI text may use smaller sizes when appropriate.
+
+As a general starting point:
+
+```text
+Long-form body → 16px
+Dense UI → 14px
+Small metadata → 12–13px
+```
+
+These are starting points, not mandatory values.
+
+Prioritize readability over fitting more content into less space.
+
+## 15. Numeric Content
+
+Use tabular numbers when values change and visual alignment matters.
 
 ```css
 font-variant-numeric: tabular-nums;
 ```
 
-cuando los números que cambian deban mantenerse alineados.
+Consider this for:
 
-Es especialmente útil para:
-
-- precios
-- estadísticas
-- dashboards
-- tablas
+- prices
 - timers
-- contadores
+- counters
+- statistics
+- tables
+- dashboards
 
-No uses figuras tabulares en texto normal cuando la alineación no sea importante.
+Do not use tabular figures throughout the interface when numerical alignment is not useful.
 
-## 10. Fuentes web
+## 16. Language
 
-Prefiere `.woff2` para fuentes web por su compresión Brotli y amplio soporte.
-
-`.woff` puede utilizarse cuando sea necesario mantener compatibilidad con navegadores muy antiguos.
-
-`.ttf` y `.otf` son principalmente formatos de escritorio y, en general, son menos apropiados como formato principal para la web.
-
-La estrategia de carga de fuentes es responsabilidad del proyecto, salvo que la carga de fuentes sea específicamente el problema.
-
-Cuando modifiques la carga de fuentes, evita bloquear innecesariamente el renderizado del texto. Usa una estrategia `font-display` apropiada, normalmente `font-display: swap`, cuando encaje con los requisitos de carga del proyecto.
-
-No cambies la estrategia de carga únicamente por cambiarla.
-
-## 11. Idioma
-
-Define correctamente el idioma del documento:
+Set the document language correctly from the beginning.
 
 ```html
-<html lang="es"></html>
+<html lang="en"></html>
 ```
 
-Usa el valor correspondiente al idioma real del contenido.
+Use the actual language of the content.
 
-## 12. Validación
+If content changes language within the document, mark the relevant boundary appropriately.
 
-Después de modificar la tipografía, verifica el componente afectado con:
+Language metadata affects typography-related browser behavior such as pronunciation, quotation marks and hyphenation.
 
-- contenido corto
-- contenido largo
-- contenido realista
-- diferentes situaciones de wrapping
-- los estados responsive existentes
+## 17. Design Tokens
 
-Comprueba que el cambio no introduzca:
+If the project uses design tokens, define typography through a small set of reusable variables.
 
-- overflow
-- wrapping inesperado
-- problemas de jerarquía
-- layout shifts
-- texto difícil de leer
+For example:
 
-No introduzcas nuevos breakpoints únicamente para solucionar un problema tipográfico localizado.
+```css
+:root {
+  --font-family-sans: "Inter", sans-serif;
+  --font-family-mono: "JetBrains Mono", monospace;
 
-## 13. Frameworks y utilidades
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
 
-Cuando el proyecto utiliza un framework de utilidades como Tailwind CSS, prefiere las clases existentes cuando expresen directamente el comportamiento necesario.
+  --font-size-body: 1rem;
+  --font-size-body-sm: 0.875rem;
 
-Por ejemplo:
+  --font-size-heading-md: 1.25rem;
+  --font-size-heading-lg: 1.5rem;
+  --font-size-heading-xl: 2rem;
+}
+```
+
+Do not create tokens for values that are used only once.
+
+Do not create separate typography tokens for individual components when an existing role already represents the same visual purpose.
+
+**The token system should remain smaller than the set of components using it.**
+
+## 18. Frameworks and Utilities
+
+When the project uses a styling system such as Tailwind CSS, use its existing typography utilities and conventions.
+
+Prefer existing utilities such as:
 
 ```text
+text-base
+text-sm
+text-xl
+font-medium
+leading-relaxed
 text-balance
 tabular-nums
-max-w-prose
-tracking-tight
 ```
 
-No escribas CSS personalizado cuando una utilidad existente del proyecto ya resuelva el problema.
+when they already express the required behavior.
 
-Respeta las convenciones existentes del código.
+Do not introduce custom CSS variables or abstractions when the project's existing system already provides an appropriate solution.
 
-## Proceso de decisión
+Respect existing naming and architectural conventions.
 
-Para cada cambio tipográfico:
+## 19. Validation
 
-1. Identifica el problema visible o funcional.
-2. Determina si realmente es un problema de tipografía.
-3. Prefiere el cambio más pequeño que lo solucione.
-4. Comprueba el resultado con contenido realista.
-5. Conserva el sistema existente cuando ya funcione correctamente.
+Before considering the foundation complete, verify it with realistic content.
 
-### Ejemplo
+Test:
 
-Problema:
+- short headings
+- long headings
+- multi-line paragraphs
+- buttons and labels
+- dense UI text
+- numbers and changing values
+- mobile widths
+- desktop widths
+- user text scaling where possible
 
-```css
-.hero-title {
-  font-size: 48px;
-  max-width: 500px;
-}
-```
+Check for:
 
-El heading deja una única palabra corta en la última línea.
+- excessive typography variants
+- inconsistent hierarchy
+- uncomfortable line heights
+- excessive line lengths
+- unexpected wrapping
+- text overflow
+- missing font weights
+- unnecessary font loading
+- poor responsive behavior
 
-Diagnóstico:
+Do not optimize the system only against ideal placeholder content.
 
-- El tamaño de fuente puede ser correcto.
-- El ancho del contenedor puede ser intencional.
-- El problema es la distribución de las líneas, no la jerarquía.
+## Process of Decision
 
-Fix mínimo:
+When establishing typography from scratch:
 
-```css
-.hero-title {
-  font-size: 48px;
-  max-width: 500px;
-  text-wrap: balance;
-}
-```
+1. Identify the product and content context.
+2. Choose the smallest appropriate font family setup.
+3. Define a small type scale.
+4. Assign semantic typography roles.
+5. Define only the weights actually needed.
+6. Pair each role with an appropriate line height.
+7. Establish readable measure and wrapping defaults.
+8. Add responsive behavior only where useful.
+9. Expose the system through the project's existing styling architecture.
+10. Validate it using realistic content.
+11. Remove unnecessary tokens or variants.
 
-No hagas inmediatamente:
+## Rule of Thumb
 
-- reducir el tamaño de fuente
-- añadir un breakpoint
-- añadir un `<br>` manual
-- cambiar la escala tipográfica
-- crear un nuevo tamaño para headings
+**Build the smallest typography system that can support the product well.**
 
-Haz cambios más amplios solo si la solución mínima no resuelve el problema real.
+Do not create a typography system to demonstrate how many tokens or font styles can exist.
 
-## Regla principal
+Prefer:
 
-**No cambies la tipografía porque puedas mejorarla. Cámbiala cuando exista un problema claro, un requisito o un beneficio concreto.**
+- one primary typeface over unnecessary pairings
+- few weights over many
+- few semantic sizes over dozens of tokens
+- `rem` for scalable typography
+- semantic roles over arbitrary size names
+- unitless line heights
+- readable measures
+- fluid sizing where it provides a real benefit
+- CSS wrapping over manual line breaks
+- real font faces over synthesized weights
+- existing project conventions over new abstractions
+- real content over ideal examples
 
-Prioriza:
-
-- cambios específicos sobre refactorizaciones globales
-- convenciones existentes sobre nuevas abstracciones
-- `rem` para tipografía escalable
-- `clamp()` cuando el tamaño fluido aporte un beneficio real
-- `text-wrap: balance` para headings problemáticos
-- `text-wrap: pretty` para textos largos cuando sea útil
-- sistemas tipográficos simples sobre variaciones excesivas
-- contenido real sobre ejemplos ideales
+**Foundation establishes the starting point. It should be easy to understand, easy to extend, and difficult to misuse.**
