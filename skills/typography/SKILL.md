@@ -62,17 +62,19 @@ Use an appropriate `font-display` strategy, normally `swap`, unless the project 
 
 Font loading should not unnecessarily block the rendering of text.
 
-## 3. Relative Units
+3. Relative Units
 
-Use `rem` as the default unit for font sizes.
+Use rem as the default unit for font sizes.
 
-```css
 font-size: 1rem;
-```
 
-This keeps typography scalable with the user's browser preferences.
+This keeps typography scalable with the user's browser preferences and respects the user's configured default font size.
 
-Use `px` only when a fixed value is specifically required by the component or browser behavior.
+When using rem or fluid typography, do not disable, override, or undermine the browser's text scaling behavior.
+
+Use px only when a fixed value is specifically required by the component or browser behavior.
+
+For fluid typography, always provide a minimum and maximum size in rem. Avoid relying on unrestricted viewport units such as font-size: 2vw, which can become too small or too large when users have increased their browser's default font size.
 
 ## 4. Keep the Type Scale Small
 
@@ -274,17 +276,33 @@ Avoid manual `<br>` elements solely to force responsive line breaks.
 
 Typography should adapt to the viewport without requiring unnecessary breakpoints.
 
-Use `clamp()` when a size needs to scale fluidly:
+Use clamp() primarily for large headings and display typography when gradual scaling provides a real benefit.
 
-```css
+For body text, paragraphs, labels, inputs, and other regular UI text, prefer fixed or simple relative sizes such as 1rem or 0.875rem. Do not use clamp() by default for these roles.
+
+For example:
+
+body {
+font-size: 1rem;
+}
+
+.hero-title {
 font-size: clamp(2rem, 1.2rem + 2vw, 4rem);
-```
+}
 
-Always define an explicit minimum and maximum.
+When clamp() is appropriate, always define an explicit minimum and maximum using accessible relative units:
 
-Use fluid sizing primarily for typography where gradual scaling improves the design.
+font-size: clamp(2rem, 1.2rem + 2vw, 4rem);
 
-Do not introduce `clamp()` for every text role. Fixed values are appropriate when the size already works across viewports.
+Do not use unrestricted viewport units such as:
+
+font-size: 2vw;
+
+The minimum value must remain large enough to respect user-configured browser text sizing.
+
+Do not introduce clamp() for every text role. Use fluid sizing where it provides a clear benefit, primarily for large responsive headings or display text.
+
+Fixed values are appropriate when the size already works across viewports.
 
 Do not create new breakpoints solely to compensate for poor typography decisions.
 
